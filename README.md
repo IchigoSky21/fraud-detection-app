@@ -1,193 +1,175 @@
-# 💳 Fraud Detection AI
+<h1 align="center">Fraud Detection AI</h1>
 
-![Python](https://img.shields.io/badge/Python-3.9%2B-blue?style=for-the-badge&logo=python&logoColor=white)
-![Streamlit](https://img.shields.io/badge/Streamlit-App-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
-![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-Model-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white)
-![Plotly](https://img.shields.io/badge/Plotly-Analytics-3F4F75?style=for-the-badge&logo=plotly&logoColor=white)
+<p align="center">
+  <b>Penyaring awal indikasi fraud pada transaksi kartu kredit.</b><br>
+  Masukkan detail transaksi, dan model Random Forest memberi probabilitas risiko beserta keputusan berdasarkan ambang 15%.
+</p>
 
-A Streamlit-based proof of concept for screening credit-card transactions with a serialized Random Forest classifier. The application accepts a set of transaction and cardholder attributes, preprocesses them with the artifacts bundled in the repository, and returns a fraud-risk probability with an application-level decision threshold.
+<p align="center">
+  <a href="https://fraud-detection-app-oz629kbvyj8qzc7833krcn.streamlit.app/"><img alt="Buka aplikasi" src="https://img.shields.io/badge/Buka%20aplikasi-streamlit.app-1e3a5f?style=for-the-badge"></a>
+</p>
 
-> **Important:** This project is an educational proof of concept and should not be treated as a production banking or fraud-decision system.
+<p align="center">
+  <img alt="Bahasa: Python" src="https://img.shields.io/badge/bahasa-Python-1e3a5f?style=flat-square">
+  <img alt="Antarmuka: Streamlit" src="https://img.shields.io/badge/antarmuka-Streamlit-ff4b4b?style=flat-square">
+  <img alt="Model: Random Forest" src="https://img.shields.io/badge/model-Random%20Forest-f7931e?style=flat-square">
+  <img alt="Dependensi: 5" src="https://img.shields.io/badge/dependensi-5-64748b?style=flat-square">
+</p>
 
-## 🚀 Live Demo
+<p align="center">
+  <img src="docs/preview.png" alt="Tampilan Fraud Detection AI: formulir transaksi, hasil pemeriksaan dengan meter risiko dan ambang 15%, serta riwayat sesi" width="720">
+</p>
 
-**[Open the Streamlit application](https://fraud-detection-app-oz629kbvyj8qzc7833krcn.streamlit.app/)**
+---
 
-The repository also contains a Google Colab notebook used for the project's machine-learning experiments:
+> [!IMPORTANT]
+> Proyek ini adalah proof of concept untuk tujuan pembelajaran. Jangan dipakai sebagai sistem keputusan fraud di lingkungan perbankan sungguhan.
 
-**[Open the Google Colab notebook](https://colab.research.google.com/drive/1tJOP2ZK9rriLeWPyMgowvBNkodpJVxQg?usp=sharing)**
+## Apa ini?
 
-## ✨ Features
+Penipuan kartu kredit biasanya kurang dari 1% dari seluruh transaksi, sehingga model konvensional cenderung melewatkannya. Aplikasi ini memakai **Random Forest Classifier** dengan ambang keputusan yang diturunkan ke **15%**, supaya lebih peka terhadap transaksi yang janggal.
 
-- **Transaction risk screening** — Enter transaction details and receive a model-generated fraud probability.
-- **15% decision threshold** — The application marks a transaction as fraud-indicated when the predicted probability is **greater than 0.15**.
-- **Risk gauge** — Visualizes the predicted probability and the 15% decision threshold.
-- **Session history** — Keeps inspected transactions in the current Streamlit session and provides summary metrics for the session.
-- **Heuristic indicators** — Displays simple rule-based indicators for unusually large amounts, long merchant distance, overnight transactions, and selected online transaction categories.
-- **Global feature importance** — Displays the Random Forest's global `feature_importances_` when available.
-- **Light and dark modes** — The interface includes two visual themes based on the project's case-file design.
-- **Responsive interface** — The custom CSS includes mobile-specific adjustments.
-- **Pretrained artifacts included** — The repository contains the serialized model, scaler, encoders, and feature-name metadata required by the application.
+Aplikasi menerima 10 atribut transaksi dan pemegang kartu, memprosesnya dengan artefak model yang sudah ada di repositori, lalu menampilkan probabilitas fraud dan keputusannya. Hasilnya adalah **saringan awal**, bukan keputusan akhir: transaksi yang ditandai tetap perlu ditinjau manusia.
 
-## 🧠 How the Application Works
+Notebook eksperimen machine learning-nya ada di [Google Colab](https://colab.research.google.com/drive/1tJOP2ZK9rriLeWPyMgowvBNkodpJVxQg?usp=sharing).
 
-The application loads four serialized artifacts at startup:
+## Cara memakai
 
-- `fraud_model.pkl` — trained fraud-classification model.
-- `scaler.pkl` — fitted `StandardScaler` used for numerical preprocessing.
-- `encoders.pkl` — fitted label encoders for categorical values.
-- `feature_names.pkl` — feature ordering expected by the model.
+1. Buka [aplikasi](https://fraud-detection-app-oz629kbvyj8qzc7833krcn.streamlit.app/). Kalau lama tidak dibuka, Streamlit Community Cloud butuh beberapa detik untuk menyalakannya kembali.
+2. Isi formulir di tab **Dashboard**, lalu tekan **Proses Pemeriksaan Transaksi**.
+3. Baca hasilnya: meter risiko, keputusan sistem, probabilitas, dan waktu inferensi.
+4. Buka panel **Indikator umum** dan **Fitur yang paling berpengaruh** untuk konteks tambahan.
+5. Pantau semua pemeriksaan di **Riwayat Sesi Ini**. Tekan **Hapus Riwayat** untuk mengosongkannya.
 
-For each submitted transaction, the application:
+## Masukan
 
-1. Collects **10 user-facing inputs** covering transaction amount, category, merchant distance, month, day, hour, age, gender, state, and city population.
-2. Converts categorical values with the bundled encoders.
-3. Builds the model input using the feature names stored in `feature_names.pkl`.
-4. Standardizes the numerical columns `amt`, `city_pop`, `age`, `distance_km`, and `zip` with the bundled scaler.
-5. Calls `predict_proba()` on the serialized model.
-6. Applies the application threshold: `probability > 0.15` → **Fraud Indicated**; otherwise → **Legitimate**.
-7. Records the result in the current Streamlit session history.
-
-Some model features are populated internally rather than entered directly by the user. The current application supplies default values for fields such as `zip`, `merchant`, `city`, and `job` when constructing the prediction record.
-
-## 🛠️ Tech Stack
-
-| Layer | Technology |
+| Kelompok | Isian |
 |---|---|
-| Language | Python |
-| Web App | Streamlit |
-| Navigation | streamlit-option-menu |
-| Data Processing | Pandas, NumPy |
-| Machine Learning | Scikit-Learn / serialized Random Forest model |
-| Model Persistence | Joblib / Pickle artifacts |
-| Visualization | Plotly |
-| Frontend Styling | Custom CSS injected through Streamlit |
+| Finansial dan merchant | Nominal transaksi (USD), kategori transaksi, jarak ke merchant (km) |
+| Waktu transaksi | Bulan, hari, jam (0 sampai 23) |
+| Profil pemegang kartu | Usia, jenis kelamin |
+| Lokasi | Negara bagian, kelas populasi kota |
 
-The runtime dependencies currently declared in `requirements.txt` are Streamlit, Pandas, NumPy, Scikit-Learn, Joblib, streamlit-option-menu, and Plotly.
+## Membaca hasil
 
-## 📊 Model Evaluation
+| Elemen | Artinya |
+|---|---|
+| **Meter risiko** | Batang probabilitas fraud. Garis tipis menandai ambang 15%. Hijau di bawah ambang, kuning di atasnya, merah di atas 50%. |
+| **Keputusan Sistem** | `Tinjau / Blokir` jika probabilitas lebih dari 0,15, selain itu `Setujui`. |
+| **Probabilitas** | Keluaran `predict_proba()` untuk kelas fraud. |
+| **Waktu Inferensi** | Lama pemrosesan satu transaksi di server, dalam milidetik. |
+| **Indikator umum** | Aturan sederhana yang aktif jika nominal di atas $500, jarak merchant di atas 50 km, transaksi dini hari (00.00 sampai 05.59), atau kategori online tertentu. Ini pelengkap, bukan penjelasan prediksi. |
+| **Fitur berpengaruh** | `feature_importances_` global dari Random Forest. Berlaku untuk model secara umum, bukan untuk satu transaksi. |
 
-The original project documentation reports the following comparative experiment results:
+## Fitur
 
-| Metric | Random Forest (Baseline) | Random Forest (Tuned) | XGBoost | Logistic Regression |
+- **Skor risiko per transaksi** dengan ambang keputusan 15%.
+- **Meter risiko ringan**: murni HTML dan CSS, tanpa library grafik tambahan.
+- **Riwayat sesi** dengan ringkasan total diperiksa, jumlah terindikasi fraud, dan rata-rata risiko. Baris fraud dan sah diberi warna berbeda.
+- **Ringan**: hanya 5 dependensi, memakai font sistem, dan navigasi memakai tab bawaan Streamlit.
+- **Responsif**: formulir otomatis menjadi satu kolom di layar sempit.
+- **Artefak model sudah disertakan**: model, scaler, encoder, dan urutan fitur ada di repositori, jadi tidak perlu melatih ulang untuk menjalankan aplikasi.
+
+## Cara kerja singkat
+
+<details>
+<summary><b>Alur satu prediksi</b></summary>
+
+1. **Input**: 10 isian dari formulir dikumpulkan menjadi satu record.
+2. **Encoding**: nilai kategorikal diubah menjadi angka dengan encoder bawaan. Nilai yang tidak dikenal dipetakan ke `Unknown`.
+3. **Penyusunan fitur**: record disusun sesuai urutan di `feature_names.pkl`.
+4. **Standardisasi**: kolom `amt`, `city_pop`, `age`, `distance_km`, dan `zip` diskalakan dengan `StandardScaler`.
+5. **Inferensi**: `predict_proba()` menghasilkan probabilitas fraud.
+6. **Keputusan**: probabilitas di atas 0,15 ditandai fraud, selain itu sah.
+7. **Pencatatan**: hasil ditambahkan ke riwayat sesi.
+
+Beberapa fitur model tidak ditanyakan ke pengguna dan diisi nilai bawaan: `zip` diisi 10000, sedangkan `merchant`, `city`, dan `job` diisi `Unknown`.
+</details>
+
+<details>
+<summary><b>Artefak model</b></summary>
+
+| File | Isi |
+|---|---|
+| `fraud_model.pkl` | Model klasifikasi Random Forest. |
+| `scaler.pkl` | `StandardScaler` yang sudah di-fit. |
+| `encoders.pkl` | Label encoder untuk fitur kategorikal. |
+| `feature_names.pkl` | Urutan fitur yang diharapkan model. |
+
+Keempatnya dimuat sekali lewat `st.cache_resource`, jadi tidak dibaca ulang di setiap interaksi.
+</details>
+
+<details>
+<summary><b>Hasil eksperimen model</b></summary>
+
+Angka berikut berasal dari dokumentasi eksperimen proyek (lihat notebook Colab di atas). Aplikasi tidak menghitungnya ulang, dan ambang evaluasi yang dipakai pada tabel ini tidak tercatat di repositori.
+
+| Metrik | RF (baseline) | RF (tuned) | XGBoost | Logistic Regression |
 |---|---:|---:|---:|---:|
-| Accuracy | 0.9978 | 0.9981 | 0.9979 | 0.9587 |
-| Precision | **0.9832** | 0.9197 | 0.8215 | 0.0713 |
-| Recall | 0.4966 | 0.6037 | 0.6497 | **0.7109** |
-| ROC-AUC | 0.9714 | 0.9816 | **0.9874** | 0.8320 |
-| PR-AUC | **0.7922** | 0.7777 | 0.7805 | 0.1374 |
+| Accuracy | 0,9978 | 0,9981 | 0,9979 | 0,9587 |
+| Precision | **0,9832** | 0,9197 | 0,8215 | 0,0713 |
+| Recall | 0,4966 | 0,6037 | 0,6497 | **0,7109** |
+| ROC-AUC | 0,9714 | 0,9816 | **0,9874** | 0,8320 |
+| PR-AUC | **0,7922** | 0,7777 | 0,7805 | 0,1374 |
 
-These figures are documented as **project experiment results**; the training dataset and model-training notebook are not stored in this repository's current file tree. The deployed application's inference model is the serialized `fraud_model.pkl` included in the repository.
+Pada data yang sangat tidak seimbang, accuracy hampir tidak informatif. Lihat precision, recall, dan PR-AUC.
+</details>
 
-## 🔍 What the Interface Shows
+## Struktur proyek
 
-### Dashboard
-
-The main dashboard provides:
-
-- A transaction input form.
-- Fraud-risk probability.
-- System decision and inference latency.
-- A Plotly risk gauge.
-- Optional heuristic indicators.
-- Global Random Forest feature importance.
-- A session-only transaction log with total checks, fraud indications, and average risk.
-- A button to clear the current session history.
-
-### System Methodology
-
-The application includes a dedicated methodology page describing the project's approach to imbalanced fraud data, feature engineering, preprocessing, model inference, and the 15% decision threshold.
-
-### Team
-
-The application currently lists these project members:
-
-- Felix Zonattan
-- Jason Benoit Adianto
-- Keivan Aliegery Indriartho
-- Ivander Sanusi
-- Haposan Emmanuel Tobias
-
-## 📁 Repository Structure
-
-```text
-fraud-detection-app/
-├── .devcontainer/
-│   └── devcontainer.json
-├── .streamlit/
-│   └── config.toml
-├── assets/
-│   └── logo.svg
-├── app.py
-├── encoders.pkl
-├── feature_names.pkl
-├── fraud_model.pkl
-├── scaler.pkl
-├── requirements.txt
-└── README.md
+```
+├── app.py                   # aplikasi Streamlit (UI, preprocessing, inferensi)
+├── fraud_model.pkl          # model Random Forest
+├── scaler.pkl               # StandardScaler
+├── encoders.pkl             # label encoder kategorikal
+├── feature_names.pkl        # urutan fitur model
+├── requirements.txt         # 5 dependensi
+├── assets/logo.svg          # logo di sidebar
+├── docs/preview.png         # screenshot untuk README
+├── .streamlit/config.toml   # tema dan batas unggah
+└── .devcontainer/           # konfigurasi Codespaces
 ```
 
-The `.pkl` files are required runtime artifacts and are intentionally part of the repository because the application loads them directly at startup.
+File `.pkl` memang ikut di repositori karena dimuat langsung saat aplikasi mulai.
 
-## 💻 Run Locally
+## Pengembangan
 
-### 1. Clone the repository
+Yang dibutuhkan hanya Python dan `pip`. Dev container memakai Python 3.11.
 
 ```bash
 git clone https://github.com/IchigoSky21/fraud-detection-app.git
 cd fraud-detection-app
-```
-
-### 2. Create a virtual environment
-
-```bash
 python -m venv .venv
-```
-
-Activate it on Windows:
-
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
-Or on macOS/Linux:
-
-```bash
-source .venv/bin/activate
-```
-
-### 3. Install dependencies
-
-```bash
+source .venv/bin/activate        # Windows: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
+streamlit run app.py             # buka http://localhost:8501
 ```
 
-### 4. Start Streamlit
+Repositori ini juga punya `.devcontainer/devcontainer.json`, sehingga bisa dibuka langsung di GitHub Codespaces. Port 8501 diteruskan otomatis.
 
-```bash
-streamlit run app.py
-```
+> [!NOTE]
+> Tema ada di dua tempat: variabel warna di bagian atas `app.py` dan `.streamlit/config.toml`. Jika mengganti palet, ubah keduanya agar komponen bawaan Streamlit (input, dropdown, slider) tetap serasi.
 
-The application will normally be available at `http://localhost:8501`.
+## Keterbatasan
 
-### GitHub Codespaces / Dev Container
+- Ini proof of concept, bukan layanan deteksi fraud siap produksi.
+- Dataset dan kode pelatihan tidak ada di repositori ini. Eksperimen model dilakukan di notebook Colab.
+- Ambang 15% adalah aturan keputusan aplikasi ini, bukan standar umum perbankan.
+- Beberapa fitur model diisi nilai bawaan, bukan dari pengguna (lihat alur prediksi).
+- Riwayat hanya tersimpan di sesi Streamlit dan hilang saat halaman dimuat ulang.
+- Indikator heuristik adalah aturan tambahan, bukan penjelasan mengapa model memberi skor tertentu.
+- Jangan memasukkan data kartu atau data pribadi yang sebenarnya ke aplikasi publik ini.
 
-The repository also contains `.devcontainer/devcontainer.json`. It uses the Microsoft Python 3.11 Bookworm development-container image, installs the declared Python requirements, and forwards port `8501` for the Streamlit application.
+## Tim
 
-## ⚠️ Limitations
+Dikembangkan sebagai proyek akhir penerapan machine learning di industri finansial:
 
-- The application is a **proof of concept**, not a production fraud-detection service.
-- The current repository does not contain the original training dataset or training code in its file tree.
-- The README's evaluation table reflects previously documented experiments and is not automatically recomputed when the application runs.
-- The 15% threshold is an application decision rule, not a universally valid banking risk threshold.
-- Several model features are filled with internal defaults rather than collected from the user interface.
-- Session history exists only in Streamlit session state and is cleared when the session is reset or the user presses **Clear Session**.
-- Heuristic indicators are supplementary rules and should not be interpreted as model explanations for an individual prediction.
+1. Felix Zonattan
+2. Jason Benoit Adianto
+3. Keivan Aliegery Indriartho
+4. Ivander Sanusi
+5. Haposan Emmanuel Tobias
 
-## 🔒 Security & Privacy Note
+## Lisensi
 
-This application is designed as a demonstration. Do not use real sensitive cardholder information in a public deployment or shared development environment. The application should not be interpreted as a compliance-ready financial system.
-
-## 📄 License
-
-No `LICENSE` file is currently included in this repository. Until an explicit license is added, assume that the source code is **not licensed for unrestricted reuse or redistribution**.
+Belum ada file `LICENSE` di repositori ini. Selama belum ditambahkan, anggap kode ini tidak dilisensikan untuk digunakan ulang atau disebarkan secara bebas.
