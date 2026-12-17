@@ -45,11 +45,27 @@ h1, h2, h3 {{ color: {TEXT}; letter-spacing: -0.01em; }}
 p, li {{ color: {TEXT}; }}
 .stCaption, [data-testid="stCaptionContainer"] {{ color: {MUTED} !important; }}
 
+/* Tombol utama: biru tua + teks putih. Teks Streamlit ada di <p> di dalam tombol,
+   jadi warna harus dipaksa di sana (aturan `p {{ color }}` di atas ikut mengenainya). */
 .stButton button, [data-testid="stFormSubmitButton"] button {{
-    background: {ACCENT}; color: #fff; border: 0; border-radius: 8px;
+    background: {ACCENT}; border: 1px solid {ACCENT}; border-radius: 8px;
     font-weight: 600; min-height: 44px;
 }}
-.stButton button:hover, [data-testid="stFormSubmitButton"] button:hover {{ background: #15293F; }}
+.stButton button p, .stButton button span,
+[data-testid="stFormSubmitButton"] button p, [data-testid="stFormSubmitButton"] button span {{
+    color: #FFFFFF !important;
+}}
+.stButton button:hover, [data-testid="stFormSubmitButton"] button:hover {{ background: #15293F; border-color: #15293F; }}
+
+/* Tombol sekunder (Hapus Riwayat): putih berborder + teks gelap, terang dan jelas terbaca */
+.stButton button[data-testid="stBaseButton-secondary"] {{
+    background: {SURFACE}; border: 1px solid {ACCENT};
+}}
+.stButton button[data-testid="stBaseButton-secondary"] p,
+.stButton button[data-testid="stBaseButton-secondary"] span {{
+    color: {ACCENT} !important;
+}}
+.stButton button[data-testid="stBaseButton-secondary"]:hover {{ background: #EEF3F9; border-color: {ACCENT}; }}
 
 [data-testid="stMetric"] {{
     background: {SURFACE}; border: 1px solid {BORDER}; border-radius: 10px; padding: 12px;
