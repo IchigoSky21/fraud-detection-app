@@ -14,6 +14,7 @@
   <img alt="Antarmuka: Streamlit" src="https://img.shields.io/badge/antarmuka-Streamlit-ff4b4b?style=flat-square">
   <img alt="Model: Random Forest" src="https://img.shields.io/badge/model-Random%20Forest-f7931e?style=flat-square">
   <img alt="Dependensi: 5" src="https://img.shields.io/badge/dependensi-5-64748b?style=flat-square">
+  <a href="LICENSE"><img alt="Lisensi: MIT" src="https://img.shields.io/badge/lisensi-MIT-2f9e6b?style=flat-square"></a>
 </p>
 
 <p align="center">
@@ -115,6 +116,12 @@ Angka berikut berasal dari dokumentasi eksperimen proyek (lihat notebook Colab d
 Pada data yang sangat tidak seimbang, accuracy hampir tidak informatif. Lihat precision, recall, dan PR-AUC.
 </details>
 
+## Sumber data
+
+Model dilatih dari dataset Kaggle [Credit Card Transactions Fraud Detection Dataset](https://www.kaggle.com/datasets/kartik2112/fraud-detection) oleh `kartik2112`. Data ini **simulasi**, bukan transaksi nyata: dibuat dengan alat Sparkov Data Generation karya Brandon Harris untuk periode 1 Januari 2019 sampai 31 Desember 2020, mencakup 1.000 pelanggan dan 800 merchant.
+
+Dataset tersedia sebagai dua file, `fraudTrain.csv` dan `fraudTest.csv`, yang dipakai sebagai pembagian data latih dan uji. Kolom identitas seperti nomor kartu, nama, alamat jalan, dan nomor transaksi dibuang. Jam, hari, dan bulan diambil dari stempel waktu transaksi. Dataset tidak disertakan di repositori ini.
+
 ## Struktur proyek
 
 ```
@@ -154,11 +161,19 @@ Repositori ini juga punya `.devcontainer/devcontainer.json`, sehingga bisa dibuk
 
 - Ini proof of concept, bukan layanan deteksi fraud siap produksi.
 - Dataset dan kode pelatihan tidak ada di repositori ini. Eksperimen model dilakukan di notebook Colab.
+- Data latihnya hasil simulasi, jadi pola yang dipelajari model mengikuti generator data tersebut dan belum tentu mewakili perilaku fraud di dunia nyata.
 - Ambang 15% adalah aturan keputusan aplikasi ini, bukan standar umum perbankan.
 - Beberapa fitur model diisi nilai bawaan, bukan dari pengguna (lihat alur prediksi).
 - Riwayat hanya tersimpan di sesi Streamlit dan hilang saat halaman dimuat ulang.
 - Indikator heuristik adalah aturan tambahan, bukan penjelasan mengapa model memberi skor tertentu.
 - Jangan memasukkan data kartu atau data pribadi yang sebenarnya ke aplikasi publik ini.
+
+## Referensi
+
+- `kartik2112`, "Credit Card Transactions Fraud Detection Dataset," Kaggle. https://www.kaggle.com/datasets/kartik2112/fraud-detection
+- B. Harris, Sparkov Data Generation, alat pembangkit data transaksi kartu kredit sintetis yang dipakai untuk membuat dataset di atas.
+- L. Breiman, "Random Forests," *Machine Learning*, vol. 45, no. 1, hlm. 5-32, 2001.
+- F. Pedregosa dkk., "Scikit-learn: Machine Learning in Python," *Journal of Machine Learning Research*, vol. 12, hlm. 2825-2830, 2011.
 
 ## Tim
 
@@ -172,4 +187,6 @@ Dikembangkan sebagai proyek akhir penerapan machine learning di industri finansi
 
 ## Lisensi
 
-Belum ada file `LICENSE` di repositori ini. Selama belum ditambahkan, anggap kode ini tidak dilisensikan untuk digunakan ulang atau disebarkan secara bebas.
+**Kode**: [MIT](LICENSE) © 2026 Felix Zonattan, Jason Benoit Adianto, Keivan Aliegery Indriartho, Ivander Sanusi, dan Haposan Emmanuel Tobias.
+
+Lisensi ini hanya mencakup kode. Dataset [kartik2112/fraud-detection](https://www.kaggle.com/datasets/kartik2112/fraud-detection) bukan milik proyek ini dan memiliki syarat penggunaan sendiri di halaman Kaggle-nya. Model terlatih (`*.pkl`) diturunkan dari dataset itu, jadi periksa syaratnya sebelum memakai ulang model.
